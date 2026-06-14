@@ -10,7 +10,7 @@ import { WelcomeModal } from "./components/WelcomeModal";
 import { handlePrintReport, handlePrintReceipt } from "./utils/printUtils";
 import { useClassManager } from "./hooks/useClassManager";
 import { useEvaluation } from "./hooks/useEvaluation";
-import { GraduationCap, Lock, Check, Star, Triangle, Phone } from "lucide-react";
+import { GraduationCap, Lock, Check, Star, Triangle, Phone, Sliders } from "lucide-react";
 
 const App = () => {
   // --- UI Layout State ---
@@ -182,12 +182,31 @@ const App = () => {
       {/* CỘT TRÁI (LEFT STACK) */}
       {/* --------------------- */}
       <div className="w-1/5 min-w-[260px] max-w-[320px] h-full flex flex-col border-r border-gray-200 bg-slate-50 shadow-sm z-30 flex-shrink-0 relative">
+        {/* PORTAL TARGET CHO THANH ĐIỀU HƯỚNG DỌC CỦA TỪNG VIEW */}
+        <div id="sidebar-portal-target" className="flex-1 overflow-hidden relative flex flex-col">
+           {/* NavigationSidebar will be teleported here by Workspace/StudentListView */}
+        </div>
+
+        {/* NÚT CÀI ĐẶT MỞ RỘNG */}
+        <div className="w-[85%] mx-auto mt-4 mb-2 shrink-0">
+          <button
+            onClick={() => setActiveNav(8)}
+            className="w-full flex items-center justify-center gap-2.5 py-3 px-4 rounded-full font-black text-[13px] uppercase tracking-wider transition-all duration-300 bg-white hover:-translate-y-0.5 shadow-[0_4px_12px_rgba(0,0,0,0.05)] border-2 hover:shadow-[0_6px_16px_rgba(0,0,0,0.08)]"
+            style={{ 
+              color: '#374151',
+              borderColor: currentThemeConfig.primary + '40', // light border
+              borderWidth: '1.5px'
+            }}
+          >
+            <Sliders size={18} strokeWidth={2.5} style={{ color: currentThemeConfig.primary }} />
+            CÀI ĐẶT MỞ RỘNG
+          </button>
+        </div>
+
         {/* Ô THÔNG TIN TÁC GIẢ */}
-        <div
-          className="flex flex-col items-center justify-center relative flex-shrink-0 border-b border-gray-200 bg-slate-50 pb-4 z-20"
-        >
+        <div className="flex flex-col items-center justify-center relative shrink-0 border-t border-gray-200 bg-slate-50 pt-2 pb-4 z-20">
           {/* Card Wrapper container */}
-          <div className="w-[90%] rounded-[24px] shadow-lg flex flex-col items-center pt-5 pb-3 px-2.5 relative mt-6 border-b-2" style={{ backgroundColor: currentThemeConfig.primary, borderColor: currentThemeConfig.chart[0] || 'rgba(0,0,0,0.3)' }}>
+          <div className="w-[90%] rounded-[24px] shadow-lg flex flex-col items-center pt-5 pb-3 px-2.5 relative mt-4 border-b-2" style={{ backgroundColor: currentThemeConfig.primary, borderColor: currentThemeConfig.chart[0] || 'rgba(0,0,0,0.3)' }}>
             {/* Top Pill / Badge */}
             <div className="absolute -top-3 left-1/2 -translate-x-1/2 font-black uppercase text-[11px] px-4 py-1.5 rounded-full shadow-md whitespace-nowrap border-b-[3px] flex items-center gap-1.5 z-10" style={{ backgroundColor: currentThemeConfig.secondary, color: currentThemeConfig.primary, borderColor: currentThemeConfig.border }}>
                THÔNG TIN TÁC GIẢ <Star size={12} fill="currentColor" strokeWidth={0} /> <Triangle size={10} fill="currentColor" strokeWidth={0} className="rotate-180" />
@@ -223,27 +242,6 @@ const App = () => {
                </div>
             </div>
           </div>
-        </div>
-
-        {/* NÚT CÀI ĐẶT MỞ RỘNG (Được đưa xuống dưới THÔNG TIN TÁC GIẢ) */}
-        <div className="w-[85%] mx-auto mt-6 mb-2">
-          <button
-            onClick={() => setActiveNav(8)}
-            className="w-full flex items-center justify-center gap-2.5 py-3 px-4 rounded-full font-black text-[13px] uppercase tracking-wider transition-all duration-300 bg-white hover:-translate-y-0.5 shadow-[0_4px_12px_rgba(0,0,0,0.05)] border-2 hover:shadow-[0_6px_16px_rgba(0,0,0,0.08)]"
-            style={{ 
-              color: '#374151',
-              borderColor: currentThemeConfig.primary + '40', // light border
-              borderWidth: '1.5px'
-            }}
-          >
-            <Sliders size={18} strokeWidth={2.5} style={{ color: currentThemeConfig.primary }} />
-            CÀI ĐẶT MỞ RỘNG
-          </button>
-        </div>
-
-        {/* PORTAL TARGET CHO THANH ĐIỀU HƯỚNG DỌC CỦA TỪNG VIEW */}
-        <div id="sidebar-portal-target" className="flex-1 overflow-hidden relative flex flex-col mt-2">
-           {/* NavigationSidebar will be teleported here by Workspace/StudentListView */}
         </div>
       </div>
 

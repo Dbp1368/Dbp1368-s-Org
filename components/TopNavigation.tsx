@@ -37,25 +37,14 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
   ];
 
   useEffect(() => {
-    if (containerRef.current) {
-      const activeItem = containerRef.current.children[
-        activeNav
-      ] as HTMLElement;
-      if (activeItem) {
-        activeItem.scrollIntoView({
-          behavior: "smooth",
-          block: "nearest",
-          inline: "center",
-        });
-      }
-    }
+    // Scroll behavior removed to prevent items from being hidden
   }, [activeNav]);
 
   return (
     <div className="w-full bg-white border-b shadow-sm z-30 flex-shrink-0 relative">
       <div
         ref={containerRef}
-        className="flex overflow-x-auto custom-scrollbar px-4 py-2.5 w-full gap-2.5 items-center bg-gray-50/50"
+        className="flex flex-wrap justify-center px-4 py-2.5 w-full gap-2.5 items-center bg-gray-50/50"
       >
         {navItems.map((item) => {
           const isActive = activeNav === item.id;

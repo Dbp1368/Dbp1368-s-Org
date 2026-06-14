@@ -221,48 +221,13 @@ const ThemedSelect = ({
   );
 };
 
-const SearchableSelect = ({
+const GenreSelectButton = ({
   value,
-  options,
-  onChange,
+  onClick,
   themeConfig,
   placeholder = "Chọn...",
+  isActive = false,
 }: any) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [searchTerm, setSearchTerm] = useState("");
-  const containerRef = useRef<HTMLDivElement>(null);
-  const searchInputRef = useRef<HTMLInputElement>(null);
-
-  // Filter options
-  const filteredOptions = useMemo(() => {
-    if (!searchTerm) return options;
-    return options.filter((opt: string) =>
-      opt.toLowerCase().includes(searchTerm.toLowerCase()),
-    );
-  }, [options, searchTerm]);
-
-  // Handle click outside
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(event.target as Node)
-      ) {
-        setIsOpen(false);
-        setSearchTerm("");
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  // Focus input when opening
-  useEffect(() => {
-    if (isOpen && searchInputRef.current) {
-      searchInputRef.current.focus();
-    }
-  }, [isOpen]);
-
   const renderOptionText = (text: string) => {
     if (!text) return <span className="text-gray-400">{placeholder}</span>;
     const parts = text.split(':');
@@ -301,107 +266,99 @@ const SearchableSelect = ({
   };
 
   return (
-    <div className="relative w-full" ref={containerRef}>
+    <div className="relative w-full">
       <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="w-full min-h-[40px] px-3 py-2 bg-white border rounded-lg text-sm font-bold flex justify-between items-center hover:bg-gray-50 shadow-sm transition-colors text-left"
+        onClick={onClick}
+        className={`w-full min-h-[40px] px-3 py-2 bg-white border rounded-lg text-sm font-bold flex justify-between items-center hover:bg-gray-50 shadow-sm transition-all text-left ${isActive ? "ring-2 ring-blue-500/50" : ""}`}
         style={{
-          borderColor: themeConfig.border,
+          borderColor: isActive ? themeConfig.primary : themeConfig.border,
           color: value ? themeConfig.primary : undefined,
         }}
       >
         <div className="flex-1 pr-4 whitespace-normal">{renderOptionText(value)}</div>
-        <ChevronDown
+        <ChevronRight
           size={16}
-          className={`shrink-0 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+          className={`shrink-0 transition-transform duration-200 ${isActive ? "rotate-90" : ""}`}
+          style={{ color: themeConfig.primary }}
         />
       </button>
+    </div>
+  );
+};
 
-      {isOpen && (
-        <div className="mt-2 w-full bg-white border rounded-lg shadow-inner z-50 overflow-hidden flex flex-col max-h-[300px] animate-fadeIn">
-          <div className="p-2 border-b bg-gray-50 sticky top-0 z-10">
-            <div className="relative">
-              <Search
-                size={14}
-                className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-500 opacity-50"
-              />
-              <input
-                ref={searchInputRef}
-                type="text"
-                className="w-full pl-8 pr-3 py-1.5 text-xs border rounded bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 text-gray-900"
-                placeholder="Tìm kiếm..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-            </div>
-          </div>
+const GenreGridPanel = ({
+  options,
+  value,
+  onChange,
+  themeConfig,
+}: any) => {
+  const [searchTerm, setSearchTerm] = useState("");
 
-          <div className="overflow-y-auto flex-1 custom-scrollbar">
+  const filteredOptions = useMemo(() => {
+    if (!searchTerm) return options;
+    return options.filter((opt: string) =>
+      opt.toLowerCase().includes(searchTerm.toLowerCase()),
+    );
+  }, [options, searchTerm]);
+
+  return (
+    <div className="flex flex-col h-full bg-white rounded-2xl w-full border border-gray-200 overflow-hidden shadow-sm animate-fadeIn">
+      <div className="p-4 border-b border-gray-100 shrink-0 bg-gray-50/50">
+         <h3 className="text-[13px] font-black uppercase text-gray-800 mb-3 flex items-center tracking-wide">
+            <BookOpen size={16} className="mr-2" style={{ color: themeConfig.primary }} />
+            Danh sách Đề tài / Thể loại
+         </h3>
+         <div className="relative">
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+            <input
+               type="text"
+               className="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-xl bg-white focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/30 text-xs font-medium transition-all"
+               placeholder="Tìm kiếm thể loại..."
+               value={searchTerm}
+               onChange={(e) => setSearchTerm(e.target.value)}
+            />
+         </div>
+      </div>
+      <div className="flex-1 overflow-y-auto w-full p-3 custom-scrollbar bg-white">
+         <div className="flex flex-col gap-3">
             {filteredOptions.length > 0 ? (
-              filteredOptions.map((opt: string) => {
-                const renderOptionText = (text: string) => {
-                  const parts = text.split(':');
-                  if (parts.length >= 3) {
-                    const gradePart = parts[0].trim();
-                    const typePart = parts[1].trim();
-                    const remainingPart = parts.slice(2).join(':').trim();
-                    
-                    const match = remainingPart.match(/^(.*?)\s*\((.*?)\)$/);
-                    if (match) {
-                        const title = match[1].trim();
-                        const details = match[2].trim();
-                        return (
-                          <div className="flex flex-col gap-1 w-full text-left">
-                            <div className="flex items-center gap-1.5 flex-wrap">
-                              <span className="px-1.5 py-0.5 bg-purple-100 text-purple-700 rounded-[4px] text-[9px] font-black uppercase tracking-wider shadow-sm">{gradePart}</span>
-                              <span className="px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded-[4px] text-[9px] font-black uppercase tracking-wider shadow-sm">{typePart}</span>
-                            </div>
-                            <div className="text-gray-800 font-bold leading-tight text-[12px] mt-0.5">{title}</div>
-                            <div className="text-gray-500 font-medium text-[10px] italic">{details}</div>
-                          </div>
-                        );
-                    } else {
-                        return (
-                          <div className="flex flex-col gap-1 w-full text-left">
-                            <div className="flex items-center gap-1.5 flex-wrap">
-                              <span className="px-1.5 py-0.5 bg-purple-100 text-purple-700 rounded-[4px] text-[9px] font-black uppercase tracking-wider shadow-sm">{gradePart}</span>
-                              <span className="px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded-[4px] text-[9px] font-black uppercase tracking-wider shadow-sm">{typePart}</span>
-                            </div>
-                            <div className="text-gray-800 font-bold leading-tight text-[12px] mt-0.5">{remainingPart}</div>
-                          </div>
-                        );
-                    }
-                  }
-                  return <span className="text-gray-800 text-[12px] font-bold">{text}</span>;
-                };
+               filteredOptions.map((opt: string) => {
+                 const parts = opt.split(':');
+                 const gradePart = parts.length >= 3 ? parts[0].trim() : "";
+                 const typePart = parts.length >= 3 ? parts[1].trim() : "";
+                 const remainingPart = parts.length >= 3 ? parts.slice(2).join(':').trim() : opt;
+                 
+                 const match = remainingPart.match(/^(.*?)\s*\((.*?)\)$/);
+                 const title = match ? match[1].trim() : remainingPart;
+                 const details = match ? match[2].trim() : "";
+                 const isSelected = value === opt;
 
-                return (
-                  <div
-                    key={opt}
-                    onClick={() => {
-                      onChange(opt);
-                      setIsOpen(false);
-                      setSearchTerm("");
-                    }}
-                    className="px-3 py-2.5 text-xs hover:bg-blue-50 cursor-pointer flex items-center border-b border-gray-50 last:border-0 relative transition-colors"
-                  >
-                    <div className="flex-1 pr-6">{renderOptionText(opt)}</div>
-                    {value === opt && (
-                      <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                        <Check size={14} className="text-green-600" />
-                      </div>
-                    )}
-                  </div>
-                );
-              })
+                 return (
+                   <div
+                     key={opt}
+                     onClick={() => onChange(opt)}
+                     className={`flex flex-col gap-1.5 p-3 rounded-xl border text-left cursor-pointer transition-all hover:-translate-y-0.5 hover:shadow-md ${isSelected ? "bg-blue-50/50 shadow-sm" : "bg-white hover:border-blue-300"}`}
+                     style={{ borderColor: isSelected ? themeConfig.primary : "#e5e7eb" }}
+                   >
+                     <div className="flex items-center gap-1.5 flex-wrap">
+                       {gradePart && <span className="px-1.5 py-0.5 bg-purple-100 text-purple-700 rounded-[4px] text-[9px] font-black uppercase tracking-wider shadow-sm border border-purple-200">{gradePart}</span>}
+                       {typePart && <span className="px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded-[4px] text-[9px] font-black uppercase tracking-wider shadow-sm border border-blue-200">{typePart}</span>}
+                     </div>
+                     <div className="text-gray-800 font-bold leading-tight text-[12px] mt-0.5 pr-6 relative">
+                       {title}
+                       {isSelected && <Check size={16} className="absolute right-0 top-1/2 -translate-y-1/2" style={{ color: themeConfig.primary }} />}
+                     </div>
+                     {details && <div className="text-gray-500 font-medium text-[10px] italic">{details}</div>}
+                   </div>
+                 );
+               })
             ) : (
-              <div className="p-4 text-center text-xs text-gray-500 italic opacity-50">
-                Không tìm thấy kết quả
-              </div>
+               <div className="col-span-1 md:col-span-2 p-8 text-center text-sm font-medium text-gray-400 italic">
+                 Không tìm thấy kết quả nào phù hợp
+               </div>
             )}
-          </div>
-        </div>
-      )}
+         </div>
+      </div>
     </div>
   );
 };
@@ -522,6 +479,7 @@ export const Workspace: React.FC<WorkspaceProps> = ({
     useState<CurriculumStandard | null>(null);
   
   const [configConfirmed, setConfigConfirmed] = useState(false);
+  const [isSelectingGenre, setIsSelectingGenre] = useState(false);
 
   useEffect(() => {
     setConfigConfirmed(false);
@@ -1531,10 +1489,10 @@ export const Workspace: React.FC<WorkspaceProps> = ({
                 <BookOpen size={12} className="mr-1.5" /> Đề tài / Thể loại
               </label>
               <div className="w-full relative">
-                <SearchableSelect
+                <GenreSelectButton
                   value={assignmentGenre}
-                  options={genres}
-                  onChange={(v: string) => setAssignmentGenre(v)}
+                  onClick={() => setIsSelectingGenre(!isSelectingGenre)}
+                  isActive={isSelectingGenre}
                   themeConfig={themeConfig}
                   placeholder={
                     genres.length > 0 ? "Tìm thể loại..." : "Không có dữ liệu"
@@ -1859,7 +1817,21 @@ export const Workspace: React.FC<WorkspaceProps> = ({
                   </div>
                 ) : (
                   <div className="flex-1 w-full h-full flex overflow-hidden">
-                    {configWarningElement}
+                    {isSelectingGenre ? (
+                      <div className="w-full h-full p-4 animate-fadeIn">
+                        <GenreGridPanel
+                          options={genres}
+                          value={assignmentGenre}
+                          onChange={(v: string) => {
+                            setAssignmentGenre(v);
+                            setIsSelectingGenre(false);
+                          }}
+                          themeConfig={themeConfig}
+                        />
+                      </div>
+                    ) : (
+                      configWarningElement
+                    )}
                   </div>
                 )}
               </div>
